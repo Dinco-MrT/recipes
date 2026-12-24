@@ -139,8 +139,8 @@ h2{font-size:36px;line-height:1.05;font-weight:800;letter-spacing:-.015em}
 .face .fill{fill:rgb(255 255 255 / .5)}
 .face .skin{fill:none;stroke:rgb(43 19 8 / .16);stroke-width:13}
 .face .run{fill:none;stroke:var(--ink);stroke-width:13;stroke-linecap:round;stroke-dasharray:1000 1000;transition:stroke-dasharray .25s linear}
-.face .digits{position:relative;font-weight:800;letter-spacing:-.02em;line-height:1;font-size:min(27.5cqw,54cqh);white-space:nowrap;padding-bottom:.08em}
-.face .digits.long{font-size:min(19.5cqw,42cqh)}
+.face .digits{position:relative;font-weight:800;letter-spacing:-.02em;line-height:1;font-size:min(27.5cqw,48cqh);white-space:nowrap;padding-bottom:.08em}
+.face .digits.long{font-size:min(19.5cqw,34cqh)}
 .face .cap{position:absolute;bottom:13%;left:0;right:0;font-size:18px;font-weight:700;line-height:1;text-align:center}
 .tctl{display:grid;grid-template-columns:78px 1fr 78px;gap:10px;width:100%}
 .tctl button{min-height:70px;border-radius:35px;font-size:28px;font-weight:800;line-height:1}
@@ -150,7 +150,12 @@ h2{font-size:36px;line-height:1.05;font-weight:800;letter-spacing:-.015em}
 .roomy .say{font-size:clamp(40px,11vw,48px)}
 .roomy .face{height:clamp(170px,54vw,240px)}
 .tmore button{min-height:52px;padding:0 14px;font-size:22px;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
-@media (max-height:745px){
+.tight{gap:10px}
+.tight .say{font-size:35px}
+.tight .hint{font-size:21px}
+.tight .face{height:clamp(130px,37vw,160px)}
+.tight .timer{gap:8px}
+@media (max-height:745px) and (max-width:859px){
   .timed .pic{display:none}
 }
 @media (max-height:690px){
@@ -226,6 +231,16 @@ dialog[open]{animation:in .25s ease-out}
   .timed .say{font-size:44px}
   .panel.timed{gap:12px}
 }
+@media (min-width:860px) and (min-height:560px) and (max-height:760px){
+  .title{font-size:56px;padding-top:36px}
+  .say{font-size:42px}
+  .timed .say{font-size:35px}
+  .panel{gap:14px}
+  .panel.timed{gap:8px}
+  .face{height:150px;max-width:268px}
+  .timer{gap:8px}
+  .rail{margin-bottom:8px}
+}
 @media (max-height:559px) and (min-aspect-ratio:1/1){
   .pic,.timed .pic{display:none}
   .panel{gap:8px}
@@ -236,6 +251,15 @@ dialog[open]{animation:in .25s ease-out}
   .top button,.nav button{min-height:52px}
   .foot{padding-top:6px}
 }
+/* While a message or many timers take the room: the clock shrinks first, then the small words go. The buttons never do. */
+.panel.squeeze{gap:8px}
+.squeeze .face{height:108px}
+.squeeze .open{display:none}
+.panel.squeeze.bare .hint{display:none}
+.panel.squeeze.bare .say{font-size:31px}
+.panel.squeeze.bare .face{height:88px}
+.panel.squeeze.bare .tctl button{min-height:60px}
+.panel.squeeze.bare .tmore button{min-height:44px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -670,11 +694,15 @@ function draw(dir) {
 }
 function fit() {
   const el = $('stage').lastElementChild; if (!el || !el.classList.contains('timed')) return;
-  const pic = el.querySelector('.pic'); el.classList.remove('roomy'); pic.hidden = false;
-  if (innerWidth >= 860 || innerWidth > innerHeight) return; // the photo has its own side there
-  if (pic.offsetHeight >= 130 && el.scrollHeight <= el.clientHeight) return;
-  pic.hidden = true; el.classList.add('roomy');
-  if (el.scrollHeight > el.clientHeight) el.classList.remove('roomy');
+  const pic = el.querySelector('.pic'), over = () => el.scrollHeight > el.clientHeight;
+  el.classList.remove('roomy', 'tight', 'squeeze', 'bare'); pic.hidden = false;
+  if (innerWidth < 860 && innerWidth <= innerHeight && (pic.offsetHeight < 130 || over())) { // wider than that, the photo has its own side
+    pic.hidden = true; el.classList.add('roomy');
+    if (over()) el.classList.remove('roomy');
+    if (over()) el.classList.add('tight');
+  }
+  if (over()) el.classList.add('squeeze');
+  if (over()) el.classList.add('bare');
 }
 function tint(c) { document.documentElement.style.setProperty('--bg', c); document.querySelector('meta[name=theme-color]').content = c; }
 function go(i) {
