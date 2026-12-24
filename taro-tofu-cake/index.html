@@ -251,6 +251,15 @@ dialog[open]{animation:in .25s ease-out}
   .top button,.nav button{min-height:52px}
   .foot{padding-top:6px}
 }
+/* While a message or many timers take the room: the clock shrinks first, then the small words go. The buttons never do. */
+.panel.squeeze{gap:8px}
+.squeeze .face{height:108px}
+.squeeze .open{display:none}
+.panel.squeeze.bare .hint{display:none}
+.panel.squeeze.bare .say{font-size:31px}
+.panel.squeeze.bare .face{height:88px}
+.panel.squeeze.bare .tctl button{min-height:60px}
+.panel.squeeze.bare .tmore button{min-height:44px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -698,12 +707,15 @@ function draw(dir) {
 }
 function fit() {
   const el = $('stage').lastElementChild; if (!el || !el.classList.contains('timed')) return;
-  const pic = el.querySelector('.pic'); el.classList.remove('roomy', 'tight'); pic.hidden = false;
-  if (innerWidth >= 860 || innerWidth > innerHeight) return; // the photo has its own side there
-  if (pic.offsetHeight >= 130 && el.scrollHeight <= el.clientHeight) return;
-  pic.hidden = true; el.classList.add('roomy');
-  if (el.scrollHeight > el.clientHeight) el.classList.remove('roomy');
-  if (el.scrollHeight > el.clientHeight) el.classList.add('tight');
+  const pic = el.querySelector('.pic'), over = () => el.scrollHeight > el.clientHeight;
+  el.classList.remove('roomy', 'tight', 'squeeze', 'bare'); pic.hidden = false;
+  if (innerWidth < 860 && innerWidth <= innerHeight && (pic.offsetHeight < 130 || over())) { // wider than that, the photo has its own side
+    pic.hidden = true; el.classList.add('roomy');
+    if (over()) el.classList.remove('roomy');
+    if (over()) el.classList.add('tight');
+  }
+  if (over()) el.classList.add('squeeze');
+  if (over()) el.classList.add('bare');
 }
 function tint(c) { document.documentElement.style.setProperty('--bg', c); document.querySelector('meta[name=theme-color]').content = c; }
 function go(i) {
